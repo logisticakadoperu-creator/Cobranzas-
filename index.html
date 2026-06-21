@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>CobranzasPro</title>
+<meta name="theme-color" content="#1A3C5E"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CobranzasPro"/>
+<link rel="manifest" href="data:application/json,{%22name%22:%22CobranzasPro%22,%22short_name%22:%22Cobranzas%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%231A3C5E%22,%22theme_color%22:%22%231A3C5E%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231A3C5E'/%3E%3Ctext y='.9em' font-size='80'%3E💰%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}"/>
+<style>
+  :root {
+    --gold:#F0C040; --gold-dk:#C9A020; --navy:#1A3C5E; --navy-lt:#2E6DA4;
+    --green:#1E8449; --green-lt:#D5F5E3; --red:#C0392B; --red-lt:#FADBD8;
+    --orange:#E67E22; --orange-lt:#FDEBD0; --yellow-lt:#FFFDE7;
+    --gray:#F4F6F8; --gray-2:#E8ECF0; --gray-3:#BDC3C7;
+    --text:#1A1A2E; --text-2:#5D6D7E; --white:#FFFFFF;
+    --radius:12px; --shadow:0 2px 12px rgba(0,0,0,0.10);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:#EEF2F7;
+         color:var(--text); min-height:100vh; padding-bottom:80px; }
+
+  .topbar { background:var(--navy); color:#fff; padding:14px 16px 10px;
+            position:sticky; top:0; z-index:100; box-shadow:var(--shadow); }
+  .topbar-actions { display:flex; justify-content:space-between; align-items:center; }
+  .topbar h1 { font-size:18px; font-weight:700; letter-spacing:.5px; }
+  .topbar p  { font-size:11px; color:var(--gold); margin-top:2px; }
+  .top-btn { background:rgba(255,255,255,0.15); border:none; border-radius:8px;
+             color:#fff; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+
+  .botnav { position:fixed; bottom:0; left:0; right:0; background:var(--white);
+            border-top:2px solid var(--gray-2);
+            display:flex; z-index:100; box-shadow:0 -2px 12px rgba(0,0,0,.08); }
+  .botnav button { flex:1; border:none; background:none; padding:10px 4px 8px;
+                   display:flex; flex-direction:column; align-items:center;
+                   gap:3px; font-size:10px; color:var(--text-2); cursor:pointer; }
+  .botnav button.active { color:var(--navy); font-weight:700; }
+  .botnav button.active .nav-icon { background:var(--navy); color:#fff; }
+  .nav-icon { font-size:18px; width:36px; height:28px; border-radius:8px;
+              display:flex; align-items:center; justify-content:center; }
+
+  .screen { display:none; padding:14px 12px; }
+  .screen.active { display:block; }
+
+  .card { background:var(--white); border-radius:var(--radius);
+          box-shadow:var(--shadow); margin-bottom:10px; overflow:hidden; }
+  .card-header { background:var(--navy); color:#fff; padding:12px 14px;
+                 font-size:13px; font-weight:700; }
+
+  label { display:block; font-size:11px; font-weight:600; color:var(--text-2);
+          margin-bottom:4px; text-transform:uppercase; letter-spacing:.4px; }
+  input, select { width:100%; border:1.5px solid var(--gray-2);
+                  border-radius:8px; padding:11px 12px; font-size:15px;
+                  color:var(--text); background:var(--white); outline:none; }
+  input:focus, select:focus { border-color:var(--navy-lt); }
+  .field { margin-bottom:12px; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .btn { width:100%; padding:13px; border:none; border-radius:10px;
+         font-size:15px; font-weight:700; cursor:pointer; }
+  .btn:active { opacity:.8; }
+  .btn-primary { background:var(--navy); color:#fff; }
+  .btn-green   { background:var(--green); color:#fff; }
+  .btn-gold    { background:var(--gold); color:var(--navy); }
+  .btn-red     { background:var(--red); color:#fff; }
+  .btn-outline { background:var(--white); color:var(--navy); border:2px solid var(--navy); }
+  .btn-sm { padding:7px 12px; font-size:12px; font-weight:600;
+            border:none; border-radius:7px; cursor:pointer; }
+
+  .kpi-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+               margin-bottom:12px; }
+  .kpi { background:var(--white); border-radius:10px; padding:10px 8px;
+         text-align:center; box-shadow:var(--shadow); }
+  .kpi .val { font-size:16px; font-weight:800; }
+  .kpi .lbl { font-size:10px; color:var(--text-2); margin-top:2px; }
+
+  .list-item { background:var(--white); border-radius:10px; padding:12px 14px;
+               margin-bottom:8px; box-shadow:var(--shadow);
+               display:flex; align-items:center; gap:10px;
+               border-left:4px solid transparent; }
+  .list-item.debt   { border-left-color:var(--red); }
+  .list-item.ok     { border-left-color:var(--green); }
+  .list-item.partial{ border-left-color:var(--orange); }
+  .list-item .avatar { width:40px; height:40px; border-radius:50%;
+                       background:var(--navy); color:#fff; font-size:16px;
+                       font-weight:800; display:flex; align-items:center;
+                       justify-content:center; flex-shrink:0; overflow:hidden; }
+  .list-item .avatar img { width:100%; height:100%; object-fit:cover; }
+  .list-item .info { flex:1; min-width:0; cursor:pointer; }
+  .list-item .name { font-size:14px; font-weight:700; white-space:nowrap;
+                     overflow:hidden; text-overflow:ellipsis; }
+  .list-item .sub  { font-size:12px; color:var(--text-2); margin-top:2px; }
+
+  .icon-btn { width:38px; height:38px; border-radius:50%; border:none;
+              display:flex; align-items:center; justify-content:center;
+              font-size:17px; cursor:pointer; flex-shrink:0; }
+  .icon-call { background:var(--green-lt); color:var(--green); }
+  .icon-wa   { background:#DDF5E1; color:#1F9D49; }
+
+  .badge { display:inline-block; padding:3px 8px; border-radius:20px;
+           font-size:11px; font-weight:700; }
+  .badge-green  { background:var(--green-lt); color:var(--green); }
+  .badge-red    { background:var(--red-lt); color:var(--red); }
+  .badge-orange { background:var(--orange-lt); color:var(--orange); }
+  .badge-yellow { background:var(--yellow-lt); color:#7D6608; }
+
+  .cuota-row { background:var(--gray); border-radius:9px; padding:10px 12px;
+               margin-bottom:7px; }
+  .cuota-top { display:flex; justify-content:space-between; align-items:center;
+               margin-bottom:6px; }
+  .cuota-label { font-size:13px; font-weight:700; }
+  .cuota-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .cuota-field { background:var(--white); border-radius:7px; padding:7px 10px; }
+  .cuota-field .cf-label { font-size:10px; color:var(--text-2); }
+  .cuota-field .cf-val   { font-size:14px; font-weight:700; margin-top:1px; }
+
+  .voucher-box { background:var(--white); border:2px dashed var(--gray-3);
+                 border-radius:11px; padding:14px; text-align:center;
+                 margin-top:8px; cursor:pointer; }
+  .voucher-box img { max-width:100%; max-height:160px; border-radius:8px;
+                      margin-top:6px; object-fit:contain; }
+  .voucher-box .placeholder { color:var(--text-2); font-size:13px; }
+  .voucher-box .placeholder .ico { font-size:28px; display:block; margin-bottom:5px; }
+
+  .searchbox { position:relative; margin-bottom:12px; }
+  .searchbox input { padding-left:38px; background:var(--white); }
+  .searchbox .icon { position:absolute; left:12px; top:50%; transform:translateY(-50%);
+                     font-size:16px; color:var(--text-2); }
+
+  .sec-title { font-size:12px; font-weight:700; color:var(--text-2);
+               text-transform:uppercase; letter-spacing:.5px;
+               margin:14px 0 8px; }
+
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5);
+              z-index:200; align-items:flex-end; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--white); border-radius:18px 18px 0 0;
+           padding:18px 16px 32px; width:100%; max-height:88vh; overflow-y:auto; }
+  .modal-handle { width:40px; height:4px; background:var(--gray-3);
+                  border-radius:2px; margin:0 auto 16px; }
+  .modal h2 { font-size:16px; font-weight:800; margin-bottom:16px; }
+
+  .calc-result { background:var(--navy); color:#fff; border-radius:10px;
+                 padding:14px; margin-top:12px; }
+  .calc-result .row { display:flex; justify-content:space-between;
+                      padding:5px 0; border-bottom:1px solid rgba(255,255,255,.1); }
+  .calc-result .row:last-child { border:none; padding-top:8px; }
+  .calc-result .row .lbl { font-size:12px; color:rgba(255,255,255,.7); }
+  .calc-result .row .val { font-size:15px; font-weight:800; color:var(--gold); }
+
+  .empty { text-align:center; padding:40px 20px; color:var(--text-2); }
+  .empty .ico { font-size:48px; margin-bottom:12px; }
+  .empty p { font-size:14px; }
+
+  .toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+           background:var(--navy); color:#fff; padding:10px 20px; border-radius:30px;
+           font-size:13px; font-weight:600; opacity:0; transition:all .3s; z-index:300;
+           white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-actions">
+    <div>
+      <h1>💰 CobranzasPro</h1>
+      <p>Sistema de gestión de préstamos</p>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="top-btn" onclick="exportarDatos()">📤 Backup</button>
+      <button class="top-btn" onclick="document.getElementById('import-file').click()">📥 Restaurar</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarDatos(this)"/>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ INICIO ═══════════ -->
+<div class="screen active" id="sc-inicio">
+  <div class="kpi-strip">
+    <div class="kpi"><div class="val" id="k-clientes">0</div><div class="lbl">Clientes</div></div>
+    <div class="kpi"><div class="val" id="k-prestamos">0</div><div class="lbl">Préstamos</div></div>
+    <div class="kpi"><div class="val" id="k-deuda" style="color:var(--red)">S/0</div><div class="lbl">Por cobrar</div></div>
+  </div>
+
+  <div class="sec-title">⚠️ Cuotas vencidas</div>
+  <div id="lista-vencidas"></div>
+
+  <div class="sec-title">🟡 Próximas a vencer (7 días)</div>
+  <div id="lista-proximas"></div>
+</div>
+
+<!-- ═══════════ CLIENTES ═══════════ -->
+<div class="screen" id="sc-clientes">
+  <div class="searchbox">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-cli" placeholder="Buscar cliente…" oninput="renderClientes()"/>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('c-id').value=''; openModal('modal-cliente')" style="margin-bottom:12px">
+    ＋ Nuevo cliente
+  </button>
+  <div id="lista-clientes"></div>
+</div>
+
+<!-- ═══════════ PRÉSTAMOS ═══════════ -->
+<div class="screen" id="sc-prestamos">
+  <button class="btn btn-gold" onclick="openModal('modal-prestamo')" style="margin-bottom:12px">
+    ＋ Registrar préstamo
+  </button>
+  <div class="searchbox">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-pres" placeholder="Buscar cliente o préstamo…" oninput="renderPrestamos()"/>
+  </div>
+  <div id="lista-prestamos"></div>
+</div>
+
+<!-- ═══════════ COBROS ═══════════ -->
+<div class="screen" id="sc-cobros">
+  <div class="searchbox">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-cobros" placeholder="Buscar cliente con deuda…" oninput="renderCobros()"/>
+  </div>
+  <div id="lista-cobros"></div>
+</div>
+
+<!-- ═══════════ BOTTOM NAV ═══════════ -->
+<nav class="botnav">
+  <button onclick="goTo('inicio')" id="nav-inicio" class="active">
+    <div class="nav-icon">🏠</div>Inicio
+  </button>
+  <button onclick="goTo('clientes')" id="nav-clientes">
+    <div class="nav-icon">👥</div>Clientes
+  </button>
+  <button onclick="goTo('prestamos')" id="nav-prestamos">
+    <div class="nav-icon">💵</div>Préstamos
+  </button>
+  <button onclick="goTo('cobros')" id="nav-cobros">
+    <div class="nav-icon">📋</div>Cobros
+  </button>
+</nav>
+
+<!-- ═══ MODAL NUEVO / EDITAR CLIENTE ═══ -->
+<div class="modal-bg" id="modal-cliente" onclick="closeModalBg(event,'modal-cliente')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modal-cli-titulo">👤 Nuevo cliente</h2>
+    <input type="hidden" id="c-id"/>
+    <div class="field">
+      <label>Nombre completo</label>
+      <input type="text" id="c-nombre" placeholder="Ej: Marco Lopez Chavez"/>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>DNI / Cédula</label>
+        <input type="text" id="c-dni" placeholder="12345678"/>
+      </div>
+      <div class="field">
+        <label>Teléfono</label>
+        <input type="tel" id="c-tel" placeholder="999888777"/>
+      </div>
+    </div>
+    <div class="field">
+      <label>Domicilio</label>
+      <input type="text" id="c-dir" placeholder="Av. Principal 123"/>
+    </div>
+    <button class="btn btn-green" onclick="guardarCliente()" style="margin-bottom:10px">💾 Guardar cliente</button>
+    <button class="btn btn-red" id="btn-eliminar-cli" onclick="confirmarEliminar()" style="display:none">🗑 Eliminar cliente</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL CONFIRMAR ELIMINACIÓN ═══ -->
+<div class="modal-bg" id="modal-confirmar" onclick="closeModalBg(event,'modal-confirmar')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;padding:10px 0 20px">
+      <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+      <h2 style="margin-bottom:8px">¿Eliminar cliente?</h2>
+      <p id="confirmar-texto" style="font-size:14px;color:var(--text-2);margin-bottom:20px"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn" style="background:var(--gray-2);color:var(--text)"
+          onclick="closeModal('modal-confirmar')">Cancelar</button>
+        <button class="btn btn-red" onclick="eliminarCliente()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL NUEVO PRÉSTAMO ═══ -->
+<div class="modal-bg" id="modal-prestamo" onclick="closeModalBg(event,'modal-prestamo')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>💵 Nuevo préstamo</h2>
+    <div class="field">
+      <label>Cliente</label>
+      <select id="p-cliente"><option value="">— Selecciona un cliente —</option></select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Importe (S/.)</label>
+        <input type="number" id="p-importe" placeholder="1000" oninput="calcCuota()"/>
+      </div>
+      <div class="field">
+        <label>Tasa de interés %</label>
+        <input type="number" id="p-tasa" placeholder="10" oninput="calcCuota()"/>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Modalidad</label>
+        <select id="p-modal" onchange="calcCuota()">
+          <option value="30">Mensual</option>
+          <option value="15">Quincenal</option>
+          <option value="7">Semanal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label># Cuotas</label>
+        <select id="p-cuotas" onchange="calcCuota()">
+          <option>1</option><option>2</option><option>3</option>
+          <option selected>4</option><option>5</option><option>6</option>
+          <option>8</option><option>10</option><option>12</option>
+          <option>16</option><option>20</option><option>24</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Fecha del crédito</label>
+      <input type="date" id="p-fecha"/>
+    </div>
+    <div class="calc-result" id="calc-result" style="display:none">
+      <div class="row"><span class="lbl">Importe cuota</span><span class="val" id="r-cuota">—</span></div>
+      <div class="row"><span class="lbl">Interés generado</span><span class="val" id="r-interes">—</span></div>
+      <div class="row"><span class="lbl">Total a pagar</span><span class="val" id="r-total">—</span></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-green" onclick="guardarPrestamo()">💾 Registrar préstamo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL DETALLE PRÉSTAMO / COBROS ═══ -->
+<div class="modal-bg" id="modal-detalle" onclick="closeModalBg(event,'modal-detalle')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="detalle-content"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL VOUCHER GRANDE ═══ -->
+<div class="modal-bg" id="modal-voucher" onclick="closeModalBg(event,'modal-voucher')">
+  <div class="modal" style="text-align:center">
+    <div class="modal-handle"></div>
+    <h2>📷 Comprobante de pago</h2>
+    <img id="voucher-grande" style="max-width:100%;border-radius:12px"/>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════════════
+const DB = {
+  get clientes()  { return JSON.parse(localStorage.getItem('cp_cli')  || '[]'); },
+  get prestamos() { return JSON.parse(localStorage.getItem('cp_pre')  || '[]'); },
+  get cuotas()    { return JSON.parse(localStorage.getItem('cp_cuotas')|| '[]'); },
+  saveCli(d)  { localStorage.setItem('cp_cli',   JSON.stringify(d)); },
+  savePre(d)  { localStorage.setItem('cp_pre',   JSON.stringify(d)); },
+  saveCuotas(d){ localStorage.setItem('cp_cuotas',JSON.stringify(d)); },
+};
+
+function fmt(n) {
+  return 'S/.' + parseFloat(n||0).toLocaleString('es-PE',
+    {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function addDays(iso, days) {
+  const d = new Date(iso); d.setDate(d.getDate()+days);
+  return d.toISOString().split('T')[0];
+}
+function diffDays(iso) {
+  const diff = new Date().setHours(0,0,0,0) - new Date(iso).setHours(0,0,0,0);
+  return Math.floor(diff / 86400000);
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function soloDigitos(tel) { return (tel||'').replace(/\D/g,''); }
+
+// ════════════════════════════════════════════════
+//  LLAMAR / WHATSAPP
+// ════════════════════════════════════════════════
+function llamar(tel) {
+  if (!tel) { toast('⚠️ Sin número registrado'); return; }
+  window.location.href = 'tel:' + tel;
+}
+function abrirWhatsApp(tel, nombre) {
+  if (!tel) { toast('⚠️ Sin número registrado'); return; }
+  const msg = encodeURIComponent(`Hola ${nombre}, te escribo por tu préstamo pendiente.`);
+  window.open(`https://wa.me/${tel}?text=${msg}`, '_blank');
+}
+
+// ════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ════════════════════════════════════════════════
+function goTo(sc) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.botnav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('sc-'+sc).classList.add('active');
+  document.getElementById('nav-'+sc).classList.add('active');
+  if (sc==='inicio')    renderInicio();
+  if (sc==='clientes')  renderClientes();
+  if (sc==='prestamos') renderPrestamos();
+  if (sc==='cobros')    renderCobros();
+}
+
+function openModal(id) {
+  if (id==='modal-prestamo') llenarSelectClientes();
+  if (id==='modal-cliente') {
+    if (!document.getElementById('c-id').value) {
+      document.getElementById('modal-cli-titulo').textContent = '👤 Nuevo cliente';
+      document.getElementById('btn-eliminar-cli').style.display = 'none';
+      ['c-nombre','c-dni','c-tel','c-dir'].forEach(i => document.getElementById(i).value = '');
+    }
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalBg(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+// ════════════════════════════════════════════════
+//  CLIENTES
+// ════════════════════════════════════════════════
+function guardarCliente() {
+  const nombre = document.getElementById('c-nombre').value.trim();
+  if (!nombre) { toast('⚠️ El nombre es obligatorio'); return; }
+  const existeId = parseInt(document.getElementById('c-id').value) || null;
+  const cli = DB.clientes;
+
+  if (existeId) {
+    const idx = cli.findIndex(x => x.id === existeId);
+    if (idx >= 0) {
+      cli[idx].nombre = nombre;
+      cli[idx].dni    = document.getElementById('c-dni').value.trim();
+      cli[idx].tel    = document.getElementById('c-tel').value.trim();
+      cli[idx].dir    = document.getElementById('c-dir').value.trim();
+    }
+    DB.saveCli(cli);
+    closeModal('modal-cliente');
+    toast('✅ Cliente actualizado');
+  } else {
+    const nuevo = {
+      id: Date.now(),
+      codigo: 'Cli_' + String(cli.length + 1).padStart(3,'0'),
+      nombre,
+      dni: document.getElementById('c-dni').value.trim(),
+      tel: document.getElementById('c-tel').value.trim(),
+      dir: document.getElementById('c-dir').value.trim(),
+    };
+    cli.push(nuevo);
+    DB.saveCli(cli);
+    closeModal('modal-cliente');
+    toast('✅ Cliente registrado: ' + nuevo.codigo);
+  }
+  ['c-id','c-nombre','c-dni','c-tel','c-dir'].forEach(id => document.getElementById(id).value='');
+  renderClientes(); renderInicio();
+}
+
+function editarCliente(cid) {
+  const c = DB.clientes.find(x => x.id === cid);
+  if (!c) return;
+  document.getElementById('c-id').value     = c.id;
+  document.getElementById('c-nombre').value = c.nombre;
+  document.getElementById('c-dni').value    = c.dni || '';
+  document.getElementById('c-tel').value    = c.tel || '';
+  document.getElementById('c-dir').value    = c.dir || '';
+  document.getElementById('modal-cli-titulo').textContent = '✏️ Editar cliente — ' + c.codigo;
+  document.getElementById('btn-eliminar-cli').style.display = 'block';
+  closeModal('modal-detalle');
+  openModal('modal-cliente');
+}
+
+let _eliminarId = null;
+function confirmarEliminar() {
+  _eliminarId = parseInt(document.getElementById('c-id').value) || null;
+  if (!_eliminarId) return;
+  const c = DB.clientes.find(x => x.id === _eliminarId);
+  const nPres = DB.prestamos.filter(p => p.clienteId === _eliminarId).length;
+  document.getElementById('confirmar-texto').innerHTML =
+    `<strong>${c ? c.nombre : ''}</strong><br>` +
+    (nPres > 0
+      ? `⚠️ Este cliente tiene <strong>${nPres} préstamo${nPres>1?'s':''}</strong>. Se eliminarán también sus cuotas.`
+      : 'Esta acción no se puede deshacer.');
+  closeModal('modal-cliente');
+  openModal('modal-confirmar');
+}
+
+function eliminarCliente() {
+  if (!_eliminarId) return;
+  let clis   = DB.clientes.filter(x => x.id !== _eliminarId);
+  let pres   = DB.prestamos.filter(p => p.clienteId !== _eliminarId);
+  let cuotas = DB.cuotas.filter(cu => cu.clienteId !== _eliminarId);
+  DB.saveCli(clis); DB.savePre(pres); DB.saveCuotas(cuotas);
+  _eliminarId = null;
+  document.getElementById('c-id').value = '';
+  closeModal('modal-confirmar');
+  toast('🗑 Cliente eliminado');
+  renderClientes(); renderInicio(); renderPrestamos(); renderCobros();
+}
+
+function renderClientes() {
+  const q    = (document.getElementById('search-cli')||{value:''}).value.toLowerCase();
+  const list = DB.clientes.filter(c =>
+    c.nombre.toLowerCase().includes(q) || c.codigo.toLowerCase().includes(q));
+  const el = document.getElementById('lista-clientes');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="ico">👥</div>
+      <p>${q ? 'Sin resultados' : 'Aún no hay clientes registrados'}</p></div>`;
+    return;
+  }
+  const deudas = calcDeudas();
+  el.innerHTML = list.map(c => {
+    const deuda = deudas[c.id] || 0;
+    const cls   = deuda > 0 ? 'debt' : 'ok';
+    const ini   = c.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const tel   = soloDigitos(c.tel);
+    return `<div class="list-item ${cls}">
+      <div class="avatar" onclick="verCliente(${c.id})">${ini}</div>
+      <div class="info" onclick="verCliente(${c.id})">
+        <div class="name">${c.nombre}</div>
+        <div class="sub">${c.codigo} · ${c.tel||'Sin teléfono'}</div>
+        ${deuda>0
+          ? `<div class="sub" style="color:var(--red);font-weight:700">Pendiente: ${fmt(deuda)}</div>`
+          : ''}
+      </div>
+      ${tel ? `
+        <button class="icon-btn icon-call" onclick="llamar('${tel}')" title="Llamar">📞</button>
+        <button class="icon-btn icon-wa" onclick="abrirWhatsApp('${tel}','${c.nombre.replace(/'/g,"")}')" title="WhatsApp">💬</button>
+      ` : ''}
+    </div>`;
+  }).join('');
+}
+
+function verCliente(cid) {
+  const c = DB.clientes.find(x=>x.id===cid);
+  if (!c) return;
+  const cuotas = DB.cuotas.filter(x=>x.clienteId===cid);
+  const total  = cuotas.reduce((s,x)=>s+x.importe,0);
+  const cobrado= cuotas.reduce((s,x)=>s+(x.pagado||0),0);
+  const pend   = total - cobrado;
+  const ini    = c.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const tel    = soloDigitos(c.tel);
+  document.getElementById('detalle-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="avatar" style="width:52px;height:52px;font-size:20px">${ini}</div>
+      <div style="flex:1">
+        <div style="font-size:17px;font-weight:800">${c.nombre}</div>
+        <div style="font-size:12px;color:var(--text-2)">${c.codigo} · DNI ${c.dni||'—'}</div>
+        <div style="font-size:12px;color:var(--text-2)">📞 ${c.tel||'—'} · ${c.dir||'—'}</div>
+      </div>
+      <button class="btn-sm" style="background:var(--navy);color:#fff;flex-shrink:0"
+        onclick="editarCliente(${c.id})">✏️ Editar</button>
+    </div>
+    ${tel ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <button class="btn" style="background:var(--green-lt);color:var(--green)"
+          onclick="llamar('${tel}')">📞 Llamar</button>
+        <button class="btn" style="background:#DDF5E1;color:#1F9D49"
+          onclick="abrirWhatsApp('${tel}','${c.nombre.replace(/'/g,"")}')">💬 WhatsApp</button>
+      </div>` : ''}
+    <div class="kpi-strip">
+      <div class="kpi"><div class="val">${fmt(total)}</div><div class="lbl">Prestado</div></div>
+      <div class="kpi"><div class="val" style="color:var(--green)">${fmt(cobrado)}</div><div class="lbl">Cobrado</div></div>
+      <div class="kpi"><div class="val" style="color:var(--red)">${fmt(pend)}</div><div class="lbl">Pendiente</div></div>
+    </div>
+    <div class="sec-title">Cuotas</div>
+    ${cuotas.length ? cuotasHtml(cuotas) : '<div class="empty"><p>Sin cuotas registradas</p></div>'}
+  `;
+  openModal('modal-detalle');
+}
+
+// ════════════════════════════════════════════════
+//  PRÉSTAMOS
+// ════════════════════════════════════════════════
+function llenarSelectClientes() {
+  const sel = document.getElementById('p-cliente');
+  sel.innerHTML = '<option value="">— Selecciona un cliente —</option>' +
+    DB.clientes.map(c=>`<option value="${c.id}">${c.codigo} – ${c.nombre}</option>`).join('');
+  document.getElementById('p-fecha').value = today();
+  calcCuota();
+}
+
+function calcCuota() {
+  const imp   = parseFloat(document.getElementById('p-importe').value)||0;
+  const tasa  = parseFloat(document.getElementById('p-tasa').value)||0;
+  const cuotas= parseInt(document.getElementById('p-cuotas').value)||1;
+  if (!imp) { document.getElementById('calc-result').style.display='none'; return; }
+  const interes = imp * tasa/100;
+  const total   = imp + interes;
+  const cuota   = total / cuotas;
+  document.getElementById('r-cuota').textContent   = fmt(cuota);
+  document.getElementById('r-interes').textContent = fmt(interes);
+  document.getElementById('r-total').textContent   = fmt(total);
+  document.getElementById('calc-result').style.display='block';
+}
+
+function guardarPrestamo() {
+  const cid   = parseInt(document.getElementById('p-cliente').value);
+  const imp   = parseFloat(document.getElementById('p-importe').value)||0;
+  const tasa  = parseFloat(document.getElementById('p-tasa').value)||0;
+  const dias  = parseInt(document.getElementById('p-modal').value);
+  const nCuotas= parseInt(document.getElementById('p-cuotas').value)||1;
+  const fecha = document.getElementById('p-fecha').value;
+  const modal = document.getElementById('p-modal');
+  const modalNombre = modal.options[modal.selectedIndex].text;
+
+  if (!cid)   { toast('⚠️ Selecciona un cliente'); return; }
+  if (!imp)   { toast('⚠️ Ingresa el importe'); return; }
+  if (!fecha) { toast('⚠️ Ingresa la fecha'); return; }
+
+  const pres = DB.prestamos;
+  const cuotas = DB.cuotas;
+  const interes = imp * tasa/100;
+  const total   = imp + interes;
+  const cuotaImp= total / nCuotas;
+
+  const preId = Date.now();
+  pres.push({
+    id: preId, clienteId: cid, importe: imp, tasa, modalidad: modalNombre,
+    nCuotas, total, cuotaImp, fecha, num: pres.length + 1,
+  });
+
+  for (let q=1; q<=nCuotas; q++) {
+    cuotas.push({
+      id: Date.now() + q, prestamoId: preId, clienteId: cid, num: q,
+      importe: cuotaImp, vence: addDays(fecha, q * dias),
+      pagado: 0, fechaPago: null, voucher: null,
+    });
+  }
+  DB.savePre(pres); DB.saveCuotas(cuotas);
+  closeModal('modal-prestamo');
+  toast('✅ Préstamo registrado con ' + nCuotas + ' cuotas');
+  renderPrestamos(); renderInicio();
+}
+
+function renderPrestamos() {
+  const q    = (document.getElementById('search-pres')||{value:''}).value.toLowerCase();
+  const pres = DB.prestamos;
+  const clis = DB.clientes;
+  const list = pres.filter(p => {
+    const c = clis.find(x=>x.id===p.clienteId);
+    return !q || (c&&c.nombre.toLowerCase().includes(q)) ||
+           ('préstamo '+p.num).includes(q);
+  }).slice().reverse();
+  const el = document.getElementById('lista-prestamos');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="ico">💵</div>
+      <p>Sin préstamos registrados</p></div>`; return;
+  }
+  el.innerHTML = list.map(p => {
+    const c     = clis.find(x=>x.id===p.clienteId);
+    const cuotas= DB.cuotas.filter(x=>x.prestamoId===p.id);
+    const cobrado = cuotas.reduce((s,x)=>s+(x.pagado||0),0);
+    const saldo   = p.total - cobrado;
+    const vencidas= cuotas.filter(x=>!x.fechaPago && diffDays(x.vence)>0).length;
+    const ini   = c ? c.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : '??';
+    return `<div class="list-item ${saldo>0?'debt':'ok'}" onclick="verPrestamo(${p.id})">
+      <div class="avatar">${ini}</div>
+      <div class="info">
+        <div class="name">Préstamo #${p.num} – ${c?c.nombre:'?'}</div>
+        <div class="sub">${p.modalidad} · ${p.nCuotas} cuotas · ${fmtDate(p.fecha)}</div>
+        <div class="sub" style="margin-top:3px">
+          ${vencidas>0?`<span class="badge badge-red">⚠️ ${vencidas} vencida${vencidas>1?'s':''}</span> `:''}
+          Cobrado: ${fmt(cobrado)} / ${fmt(p.total)}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:13px;font-weight:800;color:${saldo>0?'var(--red)':'var(--green)'}">${fmt(saldo)}</div>
+        <div style="font-size:10px;color:var(--text-2)">saldo</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function verPrestamo(pid) {
+  const p = DB.prestamos.find(x=>x.id===pid);
+  if (!p) return;
+  const c = DB.clientes.find(x=>x.id===p.clienteId);
+  const cuotas = DB.cuotas.filter(x=>x.prestamoId===pid);
+  const cobrado = cuotas.reduce((s,x)=>s+(x.pagado||0),0);
+  const tel = c ? soloDigitos(c.tel) : '';
+  document.getElementById('detalle-content').innerHTML = `
+    <div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div style="font-size:16px;font-weight:800">Préstamo #${p.num}</div>
+        <div style="font-size:13px;color:var(--text-2)">${c?c.nombre:'?'} · ${p.modalidad} · ${fmtDate(p.fecha)}</div>
+      </div>
+      ${tel ? `<div style="display:flex;gap:6px">
+        <button class="icon-btn icon-call" onclick="llamar('${tel}')">📞</button>
+        <button class="icon-btn icon-wa" onclick="abrirWhatsApp('${tel}','${c.nombre.replace(/'/g,"")}')">💬</button>
+      </div>` : ''}
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="val">${fmt(p.importe)}</div><div class="lbl">Prestado</div></div>
+      <div class="kpi"><div class="val" style="color:var(--green)">${fmt(cobrado)}</div><div class="lbl">Cobrado</div></div>
+      <div class="kpi"><div class="val" style="color:var(--red)">${fmt(p.total-cobrado)}</div><div class="lbl">Saldo</div></div>
+    </div>
+    <div class="sec-title">Cuotas — toca para registrar pago</div>
+    ${cuotasHtml(cuotas, true)}
+  `;
+  openModal('modal-detalle');
+}
+
+// ════════════════════════════════════════════════
+//  CUOTAS HTML  (reutilizable)
+// ════════════════════════════════════════════════
+function cuotasHtml(cuotas, editable=false) {
+  return cuotas.map(cu => {
+    const dias   = diffDays(cu.vence);
+    const pagada = cu.fechaPago || (cu.pagado >= cu.importe - 0.01);
+    const parcial= !pagada && cu.pagado > 0;
+    let badge = '';
+    if (pagada)       badge = '<span class="badge badge-green">✅ Pagado</span>';
+    else if (parcial) badge = '<span class="badge badge-orange">💛 Parcial</span>';
+    else if (dias>90) badge = '<span class="badge badge-red">🔴 Urgente</span>';
+    else if (dias>0)  badge = '<span class="badge badge-red">⚠️ Vencida '+dias+'d</span>';
+    else              badge = '<span class="badge badge-yellow">🟡 Pendiente</span>';
+
+    const restante = Math.max(0, cu.importe - (cu.pagado||0));
+    const inputId  = 'pago-inp-' + cu.id;
+    const fileId   = 'voucher-inp-' + cu.id;
+
+    return `<div class="cuota-row">
+      <div class="cuota-top">
+        <span class="cuota-label">Cuota ${cu.num}</span>
+        ${badge}
+      </div>
+      <div class="cuota-grid">
+        <div class="cuota-field">
+          <div class="cf-label">Vence</div>
+          <div class="cf-val">${fmtDate(cu.vence)}</div>
+        </div>
+        <div class="cuota-field">
+          <div class="cf-label">Importe</div>
+          <div class="cf-val">${fmt(cu.importe)}</div>
+        </div>
+        <div class="cuota-field" style="background:var(--green-lt)">
+          <div class="cf-label">Monto pagado</div>
+          <div class="cf-val" style="color:var(--green)">${fmt(cu.pagado)}</div>
+        </div>
+        <div class="cuota-field" style="background:${restante>0?'var(--red-lt)':'var(--green-lt)'}">
+          <div class="cf-label">Restante</div>
+          <div class="cf-val" style="color:${restante>0?'var(--red)':'var(--green)'}">${fmt(restante)}</div>
+        </div>
+      </div>
+      ${cu.fechaPago ? `<div style="font-size:11px;color:var(--green);margin-top:6px">✅ Pagado el ${fmtDate(cu.fechaPago)}</div>` : ''}
+
+      ${cu.voucher ? `
+        <img src="${cu.voucher}" style="width:100%;border-radius:8px;margin-top:8px;cursor:pointer;max-height:140px;object-fit:cover"
+          onclick="verVoucherGrande('${cu.voucher.replace(/'/g,"\\'")}')"/>
+      ` : ''}
+
+      ${editable && !pagada ? `
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+          <input id="${inputId}" type="number" inputmode="decimal"
+            placeholder="Monto a registrar…"
+            value="${cu.pagado > 0 ? cu.pagado : ''}"
+            style="flex:1;border:2px solid var(--navy-lt);border-radius:8px;
+                   padding:10px 12px;font-size:16px;font-weight:700;
+                   color:var(--navy);background:#fff;outline:none"/>
+          <button onclick="registrarPago(${cu.id}, document.getElementById('${inputId}').value)"
+            style="background:var(--green);color:#fff;border:none;border-radius:8px;
+                   padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;
+                   white-space:nowrap">
+            💾 Guardar
+          </button>
+        </div>
+        <button onclick="registrarPagoCompleto(${cu.id})"
+          style="width:100%;margin-top:8px;background:var(--navy);color:#fff;
+                 border:none;border-radius:8px;padding:10px;font-size:13px;
+                 font-weight:700;cursor:pointer">
+          ✅ Marcar como pagado completo (${fmt(restante)})
+        </button>
+        <button onclick="document.getElementById('${fileId}').click()"
+          style="width:100%;margin-top:8px;background:var(--gray);color:var(--text);
+                 border:1.5px dashed var(--gray-3);border-radius:8px;padding:9px;
+                 font-size:12px;font-weight:700;cursor:pointer">
+          🖼️ Adjuntar comprobante (galería)
+        </button>
+        <input type="file" id="${fileId}" accept="image/*" style="display:none"
+          onchange="adjuntarVoucher(${cu.id}, this)"/>
+      ` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//  REGISTRAR PAGO Y VOUCHER
+// ════════════════════════════════════════════════
+function registrarPago(cuotaId, valor) {
+  const monto = parseFloat(String(valor).replace(',','.')) || 0;
+  if (monto <= 0) { toast('⚠️ Ingresa un monto válido'); return; }
+  const cuotas = DB.cuotas;
+  const idx    = cuotas.findIndex(x => x.id === cuotaId);
+  if (idx < 0) return;
+  const cuota  = cuotas[idx];
+  cuota.pagado = monto;
+  if (monto >= cuota.importe - 0.01) {
+    cuota.pagado    = cuota.importe;
+    cuota.fechaPago = today();
+    toast('✅ Cuota pagada completamente');
+  } else {
+    cuota.fechaPago = null;
+    toast('💛 Pago parcial: falta ' + fmt(cuota.importe - monto));
+  }
+  DB.saveCuotas(cuotas);
+  verPrestamo(cuota.prestamoId);
+  renderInicio(); renderPrestamos();
+}
+
+function registrarPagoCompleto(cuotaId) {
+  const cuotas = DB.cuotas;
+  const idx    = cuotas.findIndex(x => x.id === cuotaId);
+  if (idx < 0) return;
+  cuotas[idx].pagado    = cuotas[idx].importe;
+  cuotas[idx].fechaPago = today();
+  DB.saveCuotas(cuotas);
+  toast('✅ Cuota marcada como PAGADA');
+  verPrestamo(cuotas[idx].prestamoId);
+  renderInicio(); renderPrestamos();
+}
+
+function adjuntarVoucher(cuotaId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const cuotas = DB.cuotas;
+    const idx = cuotas.findIndex(x => x.id === cuotaId);
+    if (idx < 0) return;
+    cuotas[idx].voucher = e.target.result;
+    DB.saveCuotas(cuotas);
+    toast('📷 Comprobante adjuntado');
+    verPrestamo(cuotas[idx].prestamoId);
+  };
+  reader.readAsDataURL(file);
+}
+
+function verVoucherGrande(src) {
+  document.getElementById('voucher-grande').src = src;
+  openModal('modal-voucher');
+}
+
+// ════════════════════════════════════════════════
+//  COBROS  (buscador de deudas)
+// ════════════════════════════════════════════════
+function renderCobros() {
+  const q     = (document.getElementById('search-cobros')||{value:''}).value.toLowerCase();
+  const clis  = DB.clientes;
+  const cuotas= DB.cuotas;
+  const el    = document.getElementById('lista-cobros');
+
+  const deudas = {};
+  cuotas.forEach(cu => {
+    if (!cu.fechaPago || cu.pagado < cu.importe - 0.01) {
+      const rest = Math.max(0, cu.importe - (cu.pagado||0));
+      if (rest > 0) {
+        if (!deudas[cu.clienteId]) deudas[cu.clienteId] = {total:0, vencidas:0, parciales:0};
+        deudas[cu.clienteId].total += rest;
+        const dias = diffDays(cu.vence);
+        if (dias > 0) deudas[cu.clienteId].vencidas++;
+        if (cu.pagado > 0) deudas[cu.clienteId].parciales++;
+      }
+    }
+  });
+
+  let list = clis.filter(c => deudas[c.id] && deudas[c.id].total > 0);
+  if (q) list = list.filter(c => c.nombre.toLowerCase().includes(q) ||
+                                  c.codigo.toLowerCase().includes(q));
+  list.sort((a,b) => (deudas[b.id]?.total||0) - (deudas[a.id]?.total||0));
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="ico">🎉</div>
+      <p>${q?'Sin resultados':'¡Sin deudas pendientes!'}</p></div>`; return;
+  }
+
+  el.innerHTML = `<div style="font-size:12px;color:var(--text-2);margin-bottom:8px">
+    ${list.length} cliente${list.length>1?'s':''} con deuda pendiente — ordenados por monto</div>` +
+  list.map(c => {
+    const d   = deudas[c.id];
+    const cls = d.vencidas > 0 ? 'debt' : 'partial';
+    const ini = c.nombre.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const tel = soloDigitos(c.tel);
+    return `<div class="list-item ${cls}">
+      <div class="avatar" onclick="verCliente(${c.id})">${ini}</div>
+      <div class="info" onclick="verCliente(${c.id})">
+        <div class="name">${c.nombre}</div>
+        <div class="sub">${c.codigo} · ${c.tel||'Sin tel.'}</div>
+        <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">
+          ${d.vencidas>0?`<span class="badge badge-red">⚠️ ${d.vencidas} vencida${d.vencidas>1?'s':''}</span>`:''}
+          ${d.parciales>0?`<span class="badge badge-orange">💛 ${d.parciales} parcial${d.parciales>1?'es':''}</span>`:''}
+        </div>
+        <div style="font-size:14px;font-weight:800;color:var(--red);margin-top:5px">${fmt(d.total)} por cobrar</div>
+      </div>
+      ${tel ? `<div style="display:flex;flex-direction:column;gap:6px">
+        <button class="icon-btn icon-call" onclick="llamar('${tel}')" title="Llamar">📞</button>
+        <button class="icon-btn icon-wa" onclick="abrirWhatsApp('${tel}','${c.nombre.replace(/'/g,"")}')" title="WhatsApp">💬</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//  INICIO
+// ════════════════════════════════════════════════
+function calcDeudas() {
+  const deudas = {};
+  DB.cuotas.forEach(cu => {
+    const rest = Math.max(0, cu.importe-(cu.pagado||0));
+    if (rest>0 && !cu.fechaPago) {
+      deudas[cu.clienteId] = (deudas[cu.clienteId]||0) + rest;
+    }
+  });
+  return deudas;
+}
+
+function renderInicio() {
+  const clis   = DB.clientes;
+  const pres   = DB.prestamos;
+  const cuotas = DB.cuotas;
+  const deudas = calcDeudas();
+  const totalDeuda = Object.values(deudas).reduce((s,x)=>s+x, 0);
+
+  document.getElementById('k-clientes').textContent  = clis.length;
+  document.getElementById('k-prestamos').textContent = pres.length;
+  document.getElementById('k-deuda').textContent     = fmt(totalDeuda);
+
+  const vencidas = cuotas.filter(cu =>
+    !cu.fechaPago && cu.pagado < cu.importe-0.01 && diffDays(cu.vence)>0
+  ).sort((a,b)=>diffDays(b.vence)-diffDays(a.vence));
+
+  const elV = document.getElementById('lista-vencidas');
+  if (!vencidas.length) {
+    elV.innerHTML = '<div class="empty" style="padding:16px"><p>🎉 Sin cuotas vencidas</p></div>';
+  } else {
+    elV.innerHTML = vencidas.slice(0,5).map(cu => {
+      const c = clis.find(x=>x.id===cu.clienteId);
+      const d = diffDays(cu.vence);
+      return `<div class="list-item debt" onclick="verPrestamo(${cu.prestamoId})">
+        <div class="avatar" style="background:var(--red);font-size:14px">${d}d</div>
+        <div class="info">
+          <div class="name">${c?c.nombre:'?'} — Cuota ${cu.num}</div>
+          <div class="sub">Venció el ${fmtDate(cu.vence)}</div>
+        </div>
+        <div style="font-size:14px;font-weight:800;color:var(--red)">${fmt(Math.max(0,cu.importe-(cu.pagado||0)))}</div>
+      </div>`;
+    }).join('') +
+    (vencidas.length>5?`<div style="text-align:center;font-size:12px;color:var(--text-2);padding:6px">
+      +${vencidas.length-5} más — ve a Cobros</div>`:'');
+  }
+
+  const prox = cuotas.filter(cu => {
+    const d = diffDays(cu.vence);
+    return !cu.fechaPago && cu.pagado < cu.importe-0.01 && d<=0 && d>=-7;
+  });
+  const elP = document.getElementById('lista-proximas');
+  if (!prox.length) {
+    elP.innerHTML = '<div class="empty" style="padding:16px"><p>Sin cobros en los próximos 7 días</p></div>';
+  } else {
+    elP.innerHTML = prox.map(cu => {
+      const c = clis.find(x=>x.id===cu.clienteId);
+      const d = -diffDays(cu.vence);
+      return `<div class="list-item partial" onclick="verPrestamo(${cu.prestamoId})">
+        <div class="avatar" style="background:var(--orange);font-size:12px">${d===0?'Hoy':d+'d'}</div>
+        <div class="info">
+          <div class="name">${c?c.nombre:'?'} — Cuota ${cu.num}</div>
+          <div class="sub">Vence el ${fmtDate(cu.vence)}</div>
+        </div>
+        <div style="font-size:14px;font-weight:800;color:var(--orange)">${fmt(Math.max(0,cu.importe-(cu.pagado||0)))}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ════════════════════════════════════════════════
+//  BACKUP
+// ════════════════════════════════════════════════
+function exportarDatos() {
+  const data = { clientes: DB.clientes, prestamos: DB.prestamos, cuotas: DB.cuotas,
+                 fecha: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'cobranzas_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup guardado en Descargas');
+}
+
+function importarDatos(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.clientes || !data.prestamos || !data.cuotas) throw new Error();
+      DB.saveCli(data.clientes);
+      DB.savePre(data.prestamos);
+      DB.saveCuotas(data.cuotas);
+      localStorage.setItem('cp_iniciado', '1');
+      toast('✅ Datos restaurados correctamente');
+      renderInicio(); renderClientes(); renderPrestamos(); renderCobros();
+    } catch { toast('⚠️ Archivo de backup inválido'); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+function init() {
+  const yaIniciado = localStorage.getItem('cp_iniciado');
+  if (!yaIniciado) {
+    DB.saveCli([
+      {id:1001, codigo:'Cli_001', nombre:'El Tio Tech',
+       dni:'22654233', tel:'51321354458', dir:'Jr. Tupac 1021'}
+    ]);
+    DB.savePre([{id:2001, clienteId:1001, num:1, importe:1000, tasa:10,
+      modalidad:'Mensual', nCuotas:2, total:1100, cuotaImp:550, fecha:'2026-05-01'}]);
+    DB.saveCuotas([
+      {id:3001, prestamoId:2001, clienteId:1001, num:1, importe:550,
+       vence:'2026-06-01', pagado:550, fechaPago:'2026-06-01', voucher:null},
+      {id:3002, prestamoId:2001, clienteId:1001, num:2, importe:550,
+       vence:'2026-07-01', pagado:0, fechaPago:null, voucher:null},
+    ]);
+    localStorage.setItem('cp_iniciado', '1');
+  }
+  renderInicio();
+}
+
+// PWA install
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+if ('serviceWorker' in navigator) {
+  const swCode = `self.addEventListener('install',e=>self.skipWaiting());
+    self.addEventListener('activate',e=>clients.claim());
+    self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))));`;
+  const blob = new Blob([swCode], {type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
